@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sneha — Mine.</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --void: #060407;
+    --abyss: #0b080b;
+    --crimson: #7a1525;
+    --blood: #5a0d18;
+    --rose: #b86070;
+    --blush: #cc8090;
+    --parchment: #e0ccba;
+    --bone: #ede5dc;
+    --ash: #9a8888;
+    --purple: #1a0d1f;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--void);
+    color: var(--parchment);
+    font-family: 'IM Fell English', serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* PARTICLES */
+  #particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .particle {
+    position: absolute; width: 2px; height: 2px;
+    background: var(--crimson); border-radius: 50%; opacity: 0;
+    animation: drift linear infinite;
+  }
+  @keyframes drift {
+    0%   { opacity: 0; transform: translateY(100vh) translateX(0); }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.2; }
+    100% { opacity: 0; transform: translateY(-10vh) translateX(30px); }
+  }
+
+  /* CANDLE */
+  .candle-wrap { position: fixed; bottom: 28px; right: 28px; z-index: 10; pointer-events: none; }
+  .flame {
+    width: 16px; height: 28px;
+    background: radial-gradient(ellipse at 50% 80%, #fff 0%, #ffd54f 20%, #ff8f00 55%, transparent 80%);
+    border-radius: 50% 50% 30% 30%;
+    margin: 0 auto;
+    animation: flicker 1.6s ease-in-out infinite;
+    filter: blur(0.5px);
+    position: relative;
+  }
+  .candle-body { width: 12px; height: 45px; background: linear-gradient(to bottom, #ddd6c8, #b8ae9e); margin: 0 auto; border-radius: 2px; }
+  @keyframes flicker {
+    0%,100% { transform: scaleX(1) scaleY(1) rotate(-1deg); }
+    25%      { transform: scaleX(0.92) scaleY(1.07) rotate(2deg); }
+    50%      { transform: scaleX(1.06) scaleY(0.93) rotate(-2deg); }
+    75%      { transform: scaleX(0.96) scaleY(1.04) rotate(1deg); }
+  }
+
+  /* VIGNETTE */
+  body::after {
+    content:''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(6,4,7,0.7) 100%);
+  }
+
+  /* HERO */
+  #hero {
+    position: relative; min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 2rem; z-index: 1;
+    background: radial-gradient(ellipse at center, #170b1d 0%, var(--void) 65%);
+  }
+  #hero::before {
+    content:''; position: absolute; inset: 0; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg width='80' height='80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='1' cy='1' r='0.6' fill='%237a1525' opacity='0.25'/%3E%3C/svg%3E") repeat;
+  }
+  .eyebrow {
+    font-family: 'Cormorant Garamond', serif; font-size: 0.65rem;
+    letter-spacing: 0.45em; text-transform: uppercase; color: var(--crimson);
+    margin-bottom: 2rem; opacity: 0; animation: fadeUp 1s ease 0.5s forwards;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 11vw, 9rem);
+    font-weight: 900; font-style: italic; line-height: 0.88;
+    color: var(--bone);
+    text-shadow: 0 0 80px rgba(122,21,37,0.5), 0 2px 6px rgba(0,0,0,0.9);
+    opacity: 0; animation: fadeUp 1.3s ease 0.8s forwards;
+  }
+  .hero-title span { color: var(--crimson); display: block; }
+  .hero-sub {
+    margin-top: 1.8rem; font-size: clamp(1rem, 2.5vw, 1.2rem);
+    font-style: italic; color: var(--ash); max-width: 520px; line-height: 1.9;
+    opacity: 0; animation: fadeUp 1.2s ease 1.3s forwards;
+  }
+  .scroll-hint {
+    margin-top: 3rem; font-size: 0.65rem; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--crimson);
+    opacity: 0; animation: fadeUp 1s ease 2.2s forwards, pulse 2.5s ease-in-out 3s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; padding: 6rem 2rem; max-width: 800px; margin: 0 auto; }
+
+  .section-rule { display: flex; align-items: center; gap: 1rem; margin-bottom: 3rem; }
+  .section-rule::before { content:''; flex:1; height:1px; background: linear-gradient(to right, transparent, var(--crimson)); }
+  .section-rule::after  { content:''; flex:1; height:1px; background: linear-gradient(to left, transparent, var(--crimson)); }
+  .section-label {
+    font-family: 'Cormorant Garamond', serif; font-size: 0.6rem;
+    letter-spacing: 0.45em; text-transform: uppercase; color: var(--crimson); white-space: nowrap;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.5rem);
+    font-style: italic; line-height: 1.2; margin-bottom: 1.5rem; color: var(--bone);
+  }
+  p { font-size: 1.05rem; line-height: 2.1; color: var(--parchment); margin-bottom: 1.3rem; }
+  em { color: var(--rose); font-style: italic; }
+
+  /* LETTER */
+  #letter {
+    background: linear-gradient(135deg, #0a0610 0%, #0f0815 100%);
+    border-left: 2px solid var(--blood); border-bottom: 1px solid rgba(90,13,24,0.3);
+    padding: 5rem 2.5rem 5rem 3.5rem; position: relative; max-width: 100%;
+  }
+  #letter::before {
+    content: '\201C'; position: absolute; top: 0.5rem; left: 1rem;
+    font-family: 'Playfair Display', serif; font-size: 10rem;
+    color: var(--blood); opacity: 0.2; line-height: 1; pointer-events: none;
+  }
+  #letter::after {
+    content:''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 80% 20%, rgba(122,21,37,0.06) 0%, transparent 60%);
+  }
+  .letter-body { font-family: 'IM Fell English', serif; font-size: 1.12rem; line-height: 2.3; font-style: italic; }
+  .letter-body .drop-cap::first-letter {
+    font-family: 'Playfair Display', serif; font-size: 4.5rem; font-weight: 900;
+    float: left; line-height: 0.7; margin-right: 0.08em; margin-top: 0.15em; color: var(--crimson);
+  }
+  .letter-name {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    color: var(--rose); font-size: 1.2em;
+  }
+
+  /* OBSESSION SECTION */
+  .obsession-grid {
+    display: grid; grid-template-columns: 1fr; gap: 0;
+    border: 1px solid rgba(122,21,37,0.25); margin-top: 2rem;
+  }
+  .obs-item {
+    padding: 1.8rem 2rem; border-bottom: 1px solid rgba(122,21,37,0.15);
+    display: flex; gap: 1.5rem; align-items: flex-start;
+    transition: background 0.4s;
+  }
+  .obs-item:hover { background: rgba(122,21,37,0.07); }
+  .obs-item:last-child { border-bottom: none; }
+  .obs-num {
+    font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 900;
+    color: var(--blood); opacity: 0.3; line-height: 1; flex-shrink: 0; width: 2rem; text-align: right;
+  }
+  .obs-text { font-style: italic; line-height: 2; font-size: 1rem; color: var(--parchment); }
+
+  /* JEALOUSY */
+  #jealousy { text-align: center; }
+  .manifesto-line {
+    font-family: 'Playfair Display', serif; font-size: clamp(1.2rem, 3vw, 2rem);
+    font-style: italic; line-height: 1.9; color: var(--bone);
+    opacity: 0; transform: translateY(12px);
+    transition: opacity 0.7s ease, transform 0.7s ease; margin: 0.3rem 0;
+  }
+  .manifesto-line.visible { opacity: 1; transform: translateY(0); }
+  .manifesto-line.red { color: var(--crimson); }
+  .manifesto-line.small { font-size: clamp(0.9rem, 2vw, 1.15rem); color: var(--ash); font-family: 'IM Fell English', serif; }
+
+  /* PROMISES */
+  .promise-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(122,21,37,0.2); margin-top: 2rem; }
+  .promise-cell {
+    background: var(--abyss); padding: 2rem 1.5rem;
+    font-style: italic; font-size: 0.95rem; line-height: 1.9; color: var(--parchment); position: relative;
+  }
+  .promise-cell::before {
+    content: attr(data-num); font-family: 'Playfair Display', serif;
+    font-size: 3rem; font-weight: 900; color: var(--blood); opacity: 0.12;
+    position: absolute; top: 0.4rem; right: 0.7rem; line-height: 1;
+  }
+
+  /* PERSONAL MESSAGE */
+  #message {
+    background: var(--purple);
+    border: 1px solid rgba(122,21,37,0.4);
+    border-radius: 2px; padding: 4rem 3rem;
+    position: relative; text-align: center; max-width: 650px; margin: 0 auto;
+  }
+  #message::before {
+    content: '✦'; position: absolute; top: 1.5rem; left: 50%; transform: translateX(-50%);
+    color: var(--crimson); font-size: 1rem; opacity: 0.6;
+  }
+  .msg-name {
+    font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 7vw, 4.5rem);
+    font-weight: 900; font-style: italic;
+    color: transparent; -webkit-text-stroke: 1px var(--rose);
+    margin-bottom: 2rem; display: block;
+    text-shadow: 0 0 60px rgba(184,96,112,0.3);
+  }
+  .msg-body { font-size: 1.05rem; line-height: 2.2; font-style: italic; }
+  .msg-sign { margin-top: 2.5rem; color: var(--rose); font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.2rem; }
+
+  /* MUSIC PLAYER */
+  #music-section {
+    background: #0a0710; border: 1px solid rgba(122,21,37,0.3);
+    border-radius: 3px; padding: 3rem 2rem; max-width: 600px; margin: 0 auto;
+  }
+  .player-title {
+    font-family: 'Playfair Display', serif; font-size: 0.6rem;
+    letter-spacing: 0.45em; text-transform: uppercase; color: var(--crimson);
+    text-align: center; margin-bottom: 2rem;
+  }
+  .now-playing { text-align: center; margin-bottom: 2rem; }
+  .song-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-style: italic; color: var(--bone); margin-bottom: 0.3rem; }
+  .song-artist { font-size: 0.8rem; color: var(--ash); letter-spacing: 0.2em; font-style: italic; }
+  .progress-wrap { position: relative; height: 2px; background: rgba(255,255,255,0.08); margin: 1.5rem 0; cursor: pointer; border-radius: 1px; }
+  .progress-bar { height: 100%; background: linear-gradient(to right, var(--blood), var(--rose)); width: 0%; border-radius: 1px; position: relative; transition: width 0.1s linear; }
+  .progress-bar::after { content:''; position:absolute; right:-4px; top:-3px; width:8px; height:8px; background:var(--rose); border-radius:50%; }
+  .time-row { display:flex; justify-content:space-between; font-size:0.75rem; color:var(--ash); font-family:'Cormorant Garamond',serif; margin-bottom:1.5rem; }
+  .controls { display:flex; align-items:center; justify-content:center; gap:2rem; }
+  .ctrl-btn { background:none; border:none; cursor:pointer; color:var(--ash); font-size:1.3rem; transition:color 0.3s,transform 0.2s; padding:0.5rem; }
+  .ctrl-btn:hover { color:var(--rose); }
+  .ctrl-btn.play-pause {
+    width:52px; height:52px; border:1px solid var(--crimson); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:1.1rem; color:var(--bone);
+    transition:all 0.3s;
+  }
+  .ctrl-btn.play-pause:hover { background:var(--crimson); transform:scale(1.06); }
+  .playlist { margin-top:2rem; border-top:1px solid rgba(122,21,37,0.2); padding-top:1.5rem; }
+  .playlist-item {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0.7rem 0; cursor:pointer; border-bottom:1px solid rgba(255,255,255,0.04);
+    transition:all 0.3s; font-size:0.88rem; color:var(--ash);
+  }
+  .playlist-item:hover { color:var(--rose); padding-left:0.5rem; }
+  .playlist-item.active { color:var(--rose); }
+  .pi-num { font-family:'Cormorant Garamond',serif; font-size:0.7rem; color:var(--blood); width:20px; }
+  .pi-info { flex:1; padding-left:0.8rem; }
+  .pi-name { font-style:italic; }
+  .pi-art { font-size:0.72rem; opacity:0.55; font-family:'Cormorant Garamond',serif; }
+  .audio-store { display:none; }
+
+  /* FOOTER */
+  footer { text-align:center; padding:4rem 2rem 6rem; position:relative; z-index:1; border-top:1px solid rgba(122,21,37,0.2); }
+  .footer-sig { font-family:'Playfair Display',serif; font-size:1.7rem; font-style:italic; color:var(--crimson); margin-bottom:0.5rem; }
+  .footer-note { font-size:0.78rem; color:var(--ash); font-style:italic; letter-spacing:0.2em; }
+
+  /* REVEAL */
+  .reveal { opacity:0; transform:translateY(18px); transition:opacity 0.9s ease, transform 0.9s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  @media(max-width:600px) {
+    .promise-grid { grid-template-columns:1fr; }
+    #letter { padding:3rem 1.5rem 3rem 2rem; }
+    #message { padding:3rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+<div class="candle-wrap"><div class="flame"></div><div class="candle-body"></div></div>
+
+<!-- ══ HERO ══ -->
+<div id="hero">
+  <p class="eyebrow">for sneha — who was never really free</p>
+  <h1 class="hero-title">
+    Always
+    <span>Mine.</span>
+  </h1>
+  <p class="hero-sub">
+    You called it falling in love.
+    I called it <em>inevitability.</em>
+    There was never another ending, baby.
+  </p>
+  <p class="scroll-hint">↓ you shouldn't be reading this. keep going. ↓</p>
+</div>
+
+<!-- ══ LETTER ══ -->
+<section id="letter" style="max-width:100%; padding:0;">
+  <div style="max-width:780px; margin:0 auto; padding:6rem 2rem;">
+    <div class="section-rule"><span class="section-label">The Letter I Wrote at 2am</span></div>
+    <div class="letter-body reveal">
+      <p class="drop-cap">
+        <span class="letter-name">Sneha.</span> I'm not going to pretend this is a normal love letter.
+        Normal love is for people who haven't felt what I feel — this thing that sits in my chest like an ember
+        that refuses to go out, no matter how far you are, no matter how many hours of silence stretch between us.
+        I don't just love you. I am <em>consumed</em> by you.
+      </p>
+      <p>
+        I think about you at 3am when the world is dark and quiet and every sane person is asleep.
+        I think about the way you laugh — really laugh — and how I would burn every other sound in existence
+        just to keep that one. I am not a good man when it comes to you, <em>honey.</em>
+        I am greedy. I am jealous. I am relentless.
+        And I have absolutely zero intentions of changing.
+      </p>
+      <p>
+        Do you have any idea what it does to me when someone else makes you smile and I'm not there?
+        There is something that stirs in me — quiet and dark and certain —
+        something that reminds me you are <em>mine</em> and the world hasn't gotten that memo yet.
+        Every man who looks at you is borrowing time he doesn't have.
+        Because I am coming, <em>darling.</em> I am always coming for you.
+      </p>
+      <p>
+        The distance doesn't scare me. It makes me <em>furious,</em> which is different.
+        Scared people give up. Furious people close the gap.
+        And I am going to close this gap, Sneha —
+        I'm going to fold this entire world in half until there's nothing between us but air and the smell of your hair.
+      </p>
+      <p>
+        You are not just the person I love. You are the reason I make it through every hard day,
+        every hollow night, every silent hour that tastes like waiting.
+        You are my <em>babyy</em> — the most dangerous, beautiful, irreplaceable thing that ever happened to me.
+        And I refuse — <em>absolutely refuse</em> — to let the universe forget that.
+      </p>
+      <p style="margin-top:2.5rem; color:var(--rose);">
+        — <em>Yours. In every dark, inconvenient, obsessive, completely non-negotiable way.</em>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ OBSESSED WITH YOU ══ -->
+<section style="max-width:720px; margin:0 auto; padding:5rem 2rem;">
+  <div class="section-rule"><span class="section-label">Evidence of Obsession</span></div>
+  <h2 class="reveal">Things I Do Because of <em>You</em></h2>
+  <div class="obsession-grid reveal">
+    <div class="obs-item">
+      <span class="obs-num">i</span>
+      <p class="obs-text">I re-read our old conversations when I miss you. Not to remember — I already remember everything. Just to feel you again. Every single word.</p>
+    </div>
+    <div class="obs-item">
+      <span class="obs-num">ii</span>
+      <p class="obs-text">I notice when you take too long to reply and I tell myself I'm not worried. I am always worried. And also furious. And also deeply, helplessly in love with you.</p>
+    </div>
+    <div class="obs-item">
+      <span class="obs-num">iii</span>
+      <p class="obs-text">I catch myself planning our first real moment together — what I'll say, what I won't — and then I realise I'll probably say nothing at all and just look at you like the idiot I become around you.</p>
+    </div>
+    <div class="obs-item">
+      <span class="obs-num">iv</span>
+      <p class="obs-text">I study what makes you happy so I can give more of it. What makes you sad so I can destroy it. What makes you laugh so I can do it again. This is not sweet. This is <em>strategy.</em></p>
+    </div>
+    <div class="obs-item">
+      <span class="obs-num">v</span>
+      <p class="obs-text">Every time you say "babyy" back to me, something in my chest rearranges itself. I will never tell you this. You'll use it against me and we both know it.</p>
+    </div>
+    <div class="obs-item">
+      <span class="obs-num">vi</span>
+      <p class="obs-text">I have memorised the exact cadence of the way you type. I know your tired texts from your happy ones. I know when you're holding back. I know when you're mine completely — and those moments are the only ones that feel like breathing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ JEALOUSY MANIFESTO ══ -->
+<section id="jealousy" style="padding:7rem 2rem; max-width:680px; margin:0 auto;">
+  <div class="section-rule"><span class="section-label">What Lives In My Chest</span></div>
+  <div class="manifesto-line">I am <em>not</em> a jealous person.</div>
+  <div class="manifesto-line red" style="font-size:clamp(1.5rem,4vw,2.8rem);">That is the biggest lie I've ever told.</div>
+  <div class="manifesto-line small" style="margin-top:0.5rem;">I am the most jealous person you will ever have the misfortune of loving.</div>
+  <div class="manifesto-line" style="margin-top:1.2rem;">When someone makes <span style="color:var(--rose)">Sneha</span> laugh —</div>
+  <div class="manifesto-line">someone who isn't me —</div>
+  <div class="manifesto-line red">something very quiet and very permanent shifts.</div>
+  <div class="manifesto-line small" style="margin-top:0.5rem;">And I smile. And I say nothing. And I remember.</div>
+  <div class="manifesto-line" style="margin-top:1.5rem; color:var(--bone);">Because she is <em>mine.</em></div>
+  <div class="manifesto-line small">She was always mine. They just don't know it yet.</div>
+</section>
+
+<!-- ══ DARK PROMISES ══ -->
+<section style="max-width:700px; margin:0 auto; padding:4rem 2rem;">
+  <div class="section-rule"><span class="section-label">What I Promise You, Darling</span></div>
+  <h2 class="reveal">Promises I Don't Know How to Break</h2>
+  <div class="promise-grid reveal">
+    <div class="promise-cell" data-num="I">
+      I will always come back. Through every fight, every silence, every distance — I come back. That's not romantic. That's a <em>warning.</em>
+    </div>
+    <div class="promise-cell" data-num="II">
+      I will never stop being possessive of you. You can call it a flaw. I call it knowing exactly what I have.
+    </div>
+    <div class="promise-cell" data-num="III">
+      The day I have you in front of me, I will look at you so long you'll get uncomfortable. And then I'll keep looking.
+    </div>
+    <div class="promise-cell" data-num="IV">
+      I will love you in ways that are entirely unreasonable, completely disproportionate, and <em>absolutely non-negotiable.</em>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PERSONAL MESSAGE ══ -->
+<section style="max-width:100%; padding:5rem 2rem;">
+  <div style="max-width:680px; margin:0 auto;">
+    <div class="section-rule"><span class="section-label">Only For Her</span></div>
+    <div id="message" class="reveal">
+      <span class="msg-name">Sneha.</span>
+      <div class="msg-body">
+        <p>
+          This one is just for you, <em>babyy.</em> Not poetic. Not dramatic. Just true.
+        </p>
+        <p>
+          I don't know how to explain what you do to me.
+          You make me want to be better and worse at the same time —
+          better for you, and worse for everyone who doesn't treat you right.
+          You make me patient in every way except when it comes to missing you.
+          That part, I am <em>terrible</em> at.
+        </p>
+        <p>
+          I think about the moment I'll finally see you and I can't think past it.
+          It's like a wall in my imagination — just bright and warm and everything after it is yours and mine together.
+          No screen. No timezone. No <em>waiting.</em>
+        </p>
+        <p>
+          Until then — I'm here. In every notification. In every quiet moment that makes you pick up your phone.
+          In every song that sounds a little too familiar.
+          That's me, <em>honey.</em> I'm already there.
+        </p>
+        <p>
+          I love you. Dangerously. Devotedly. Without a single apology.
+        </p>
+      </div>
+      <p class="msg-sign">— always yours, always watching, always waiting. ✦</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MUSIC ══ -->
+<section style="max-width:700px; margin:0 auto; padding:4rem 2rem;">
+  <div class="section-rule"><span class="section-label">Our Soundtrack</span></div>
+
+  <!-- ▼▼▼ ADD SONGS HERE ▼▼▼ -->
+  <div class="audio-store">
+    <audio data-title="Hey mama" data-artist="David Guetta" src="audio/David Guetta - Hey Mama (feat. Nicki Minaj, Bebe Rexha & Afrojack) (Lyrics) - AppleBerry.mp3"></audio>
+    <audio data-title="Young and Beautiful" data-artist="Lana Del Rey" src="audio/Lana Del Rey - Young And Beautiful (Lyrics) - Unique Sound (1).mp3"></audio>
+    <audio data-title="At MY Worst" data-artist="Pink Sweat" src="audio/Pink Sweat - At My Worst (Lyrics) - Miracle Music.mp3"></audio>
+    <audio data-title="Dracula" data-artist="Tame Impala" src="audio/Tame Impala - Dracula (Lyrics) - Aquarius Music.mp3"></audio>
+  </div>
+  <!-- ▲▲▲ END SONGS ▲▲▲ -->
+
+  <div id="music-section">
+    <p class="player-title">♩ playing in the dark, for sneha ♩</p>
+    <div class="now-playing">
+      <p class="song-title" id="song-title">—</p>
+      <p class="song-artist" id="song-artist">—</p>
+    </div>
+    <div class="progress-wrap" id="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="time-row"><span id="time-cur">0:00</span><span id="time-dur">0:00</span></div>
+    <div class="controls">
+      <button class="ctrl-btn" id="btn-prev">&#9664;&#9664;</button>
+      <button class="ctrl-btn play-pause" id="btn-play">&#9654;</button>
+      <button class="ctrl-btn" id="btn-next">&#9654;&#9654;</button>
+    </div>
+    <div class="playlist" id="playlist"></div>
+  </div>
+</section>
+
+<!-- ══ CLOSING ══ -->
+<section style="text-align:center; max-width:580px; margin:0 auto; padding:5rem 2rem;">
+  <div class="section-rule"><span class="section-label">Before You Close This</span></div>
+  <h2 class="reveal"><em>Sneha</em> — You're Haunted Now.</h2>
+  <p class="reveal">
+    I live in the back of your mind at 11:11.
+    I'm the thought that won't let you sleep.
+    The warmth in your chest when you read something that sounds like us.
+    The name you almost text when something funny happens.
+  </p>
+  <p class="reveal" style="color:var(--rose); font-style:italic; font-size:1.2rem; margin-top:2rem;">
+    That's me, darling. I'm not going anywhere.<br>
+    And neither are you.
+  </p>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <p class="footer-sig">— yours. completely. furiously. forever.</p>
+  <p class="footer-note">made in the dark, at an hour I shouldn't be awake, for a girl who already knows.</p>
+</footer>
+
+<script>
+// PARTICLES
+const pc = document.getElementById('particles');
+for (let i = 0; i < 35; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.width = p.style.height = (Math.random() * 3 + 1) + 'px';
+  p.style.animationDuration = (Math.random() * 14 + 8) + 's';
+  p.style.animationDelay = (Math.random() * 12) + 's';
+  pc.appendChild(p);
+}
+
+// SCROLL REVEAL
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      if (e.target.classList.contains('manifesto-line')) {
+        e.target.parentElement.querySelectorAll('.manifesto-line')
+          .forEach((s, i) => setTimeout(() => s.classList.add('visible'), i * 180));
+      }
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal, .manifesto-line').forEach(el => obs.observe(el));
+
+// MUSIC PLAYER
+(function(){
+  const tags   = document.querySelectorAll('.audio-store audio');
+  const songs  = Array.from(tags).map(a => ({ title: a.dataset.title||'—', artist: a.dataset.artist||'—', src: a.getAttribute('src')||'' }));
+  const audio  = new Audio();
+  let idx = 0, playing = false;
+  const elT  = document.getElementById('song-title');
+  const elA  = document.getElementById('song-artist');
+  const bar  = document.getElementById('progress-bar');
+  const cur  = document.getElementById('time-cur');
+  const dur  = document.getElementById('time-dur');
+  const btnP = document.getElementById('btn-play');
+  const btnPr= document.getElementById('btn-prev');
+  const btnN = document.getElementById('btn-next');
+  const pl   = document.getElementById('playlist');
+  const pw   = document.getElementById('progress-wrap');
+
+  const fmt = s => { const m=Math.floor(s/60),ss=Math.floor(s%60); return m+':'+(ss<10?'0':'')+ss; };
+
+  function load(i) {
+    idx = (i + songs.length) % songs.length;
+    elT.textContent = songs[idx].title;
+    elA.textContent = songs[idx].artist;
+    audio.src = songs[idx].src;
+    bar.style.width = '0%'; cur.textContent='0:00'; dur.textContent='0:00';
+    highlight();
+    if (playing) audio.play().catch(()=>{});
+  }
+  function toggle() {
+    if (!songs.length) return;
+    if (audio.paused) {
+      if (!audio.src || audio.src === location.href) load(idx);
+      audio.play().catch(()=>{}); playing = true; btnP.innerHTML='&#9646;&#9646;';
+    } else {
+      audio.pause(); playing = false; btnP.innerHTML='&#9654;';
+    }
+  }
+  audio.addEventListener('timeupdate', () => {
+    if (!audio.duration) return;
+    bar.style.width = (audio.currentTime/audio.duration*100)+'%';
+    cur.textContent = fmt(audio.currentTime);
+  });
+  audio.addEventListener('durationchange', () => { dur.textContent = fmt(audio.duration); });
+  audio.addEventListener('ended', () => load(idx+1));
+  pw.addEventListener('click', e => {
+    if (!audio.duration) return;
+    const r = pw.getBoundingClientRect();
+    audio.currentTime = ((e.clientX-r.left)/r.width)*audio.duration;
+  });
+  btnP.addEventListener('click', toggle);
+  btnPr.addEventListener('click', () => load(idx-1));
+  btnN.addEventListener('click', () => load(idx+1));
+
+  function highlight() {
+    pl.querySelectorAll('.playlist-item').forEach((d,i) => d.classList.toggle('active', i===idx));
+  }
+  function buildPl() {
+    pl.innerHTML='';
+    songs.forEach((s,i) => {
+      const d = document.createElement('div');
+      d.className = 'playlist-item'+(i===idx?' active':'');
+      d.innerHTML = `<span class="pi-num">${String(i+1).padStart(2,'0')}</span>
+        <span class="pi-info"><span class="pi-name">${s.title}</span><br><span class="pi-art">${s.artist}</span></span>`;
+      d.addEventListener('click', () => { load(i); audio.play().catch(()=>{}); playing=true; btnP.innerHTML='&#9646;&#9646;'; });
+      pl.appendChild(d);
+    });
+  }
+  if (songs.length) { load(0); buildPl(); }
+})();
+</script>
+</body>
+</html>
